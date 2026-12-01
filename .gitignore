@@ -28,3 +28,4 @@ __pycache__/
 # Sprint 6 Secrets
 secrets/mongo-keyfile
 .env.mongodb
+.env.sprint07
