@@ -1,0 +1,1118 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Polyglot News Aggregator API",
+    "description": "Единая полиглотная система (PostgreSQL SSOT + MongoDB Sharded + Redis HA/Sentinel).",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "summary": "Health Check",
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/observability/metrics": {
+      "get": {
+        "tags": [
+          "Observability"
+        ],
+        "summary": "Get Cache Metrics",
+        "operationId": "get_cache_metrics_api_v1_observability_metrics_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/articles/publish": {
+      "post": {
+        "tags": [
+          "Mutations"
+        ],
+        "summary": "Publish Article",
+        "operationId": "publish_article_api_v1_articles_publish_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishArticleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishArticleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/articles/{legacy_id}/view": {
+      "post": {
+        "tags": [
+          "Mutations"
+        ],
+        "summary": "Register Article View",
+        "operationId": "register_article_view_api_v1_articles__legacy_id__view_post",
+        "parameters": [
+          {
+            "name": "legacy_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Legacy Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ViewArticleRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ViewArticleResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/articles/{legacy_id}/comments": {
+      "post": {
+        "tags": [
+          "Mutations"
+        ],
+        "summary": "Add Comment",
+        "operationId": "add_comment_api_v1_articles__legacy_id__comments_post",
+        "parameters": [
+          {
+            "name": "legacy_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Legacy Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCommentRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateCommentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/articles/{legacy_id}/status": {
+      "patch": {
+        "tags": [
+          "Mutations"
+        ],
+        "summary": "Update Article Status",
+        "operationId": "update_article_status_api_v1_articles__legacy_id__status_patch",
+        "parameters": [
+          {
+            "name": "legacy_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Legacy Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStatusRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateStatusResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/outbox/dispatch": {
+      "post": {
+        "tags": [
+          "Outbox"
+        ],
+        "summary": "Dispatch Pending Outbox",
+        "operationId": "dispatch_pending_outbox_api_v1_outbox_dispatch_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutboxDispatchResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/feeds/category/{category_id}/top": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Get Category Top Feed",
+        "operationId": "get_category_top_feed_api_v1_feeds_category__category_id__top_get",
+        "parameters": [
+          {
+            "name": "category_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "maximum": 20,
+              "minimum": 1,
+              "title": "Category Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryFeedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/sources/{source_id}": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Get Source Analytics",
+        "operationId": "get_source_analytics_api_v1_analytics_sources__source_id__get",
+        "parameters": [
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Source Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceAnalyticsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/trending": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Get Trending Articles",
+        "operationId": "get_trending_articles_api_v1_analytics_trending_get",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 10,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrendingResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/analytics/dashboard/{legacy_id}": {
+      "get": {
+        "tags": [
+          "Analytics"
+        ],
+        "summary": "Get Article Dashboard",
+        "operationId": "get_article_dashboard_api_v1_analytics_dashboard__legacy_id__get",
+        "parameters": [
+          {
+            "name": "legacy_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "title": "Legacy Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CategoryFeedResponse": {
+        "properties": {
+          "category_id": {
+            "type": "integer",
+            "title": "Category Id"
+          },
+          "cache_status": {
+            "type": "string",
+            "title": "Cache Status"
+          },
+          "latency_ms": {
+            "type": "number",
+            "title": "Latency Ms"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FeedArticleItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "category_id",
+          "cache_status",
+          "latency_ms",
+          "items"
+        ],
+        "title": "CategoryFeedResponse"
+      },
+      "CreateCommentRequest": {
+        "properties": {
+          "user_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "User Id"
+          },
+          "author_name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 2,
+            "title": "Author Name"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Content"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "author_name",
+          "content"
+        ],
+        "title": "CreateCommentRequest"
+      },
+      "CreateCommentResponse": {
+        "properties": {
+          "comment_id": {
+            "type": "string",
+            "title": "Comment Id"
+          },
+          "article_legacy_id": {
+            "type": "integer",
+            "title": "Article Legacy Id"
+          },
+          "rate_limit_remaining": {
+            "type": "integer",
+            "title": "Rate Limit Remaining"
+          },
+          "comments_count": {
+            "type": "integer",
+            "title": "Comments Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "comment_id",
+          "article_legacy_id",
+          "rate_limit_remaining",
+          "comments_count"
+        ],
+        "title": "CreateCommentResponse"
+      },
+      "DashboardResponse": {
+        "properties": {
+          "legacy_id": {
+            "type": "integer",
+            "title": "Legacy Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "postgres_source_active": {
+            "type": "boolean",
+            "title": "Postgres Source Active"
+          },
+          "postgres_source_subscribers": {
+            "type": "integer",
+            "title": "Postgres Source Subscribers"
+          },
+          "mongo_status": {
+            "type": "string",
+            "title": "Mongo Status"
+          },
+          "mongo_tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Mongo Tags"
+          },
+          "mongo_recent_comments": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Mongo Recent Comments"
+          },
+          "redis_live_views": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Redis Live Views"
+          },
+          "redis_trending_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Redis Trending Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "legacy_id",
+          "title",
+          "postgres_source_active",
+          "postgres_source_subscribers",
+          "mongo_status",
+          "mongo_tags",
+          "mongo_recent_comments",
+          "redis_live_views",
+          "redis_trending_score"
+        ],
+        "title": "DashboardResponse"
+      },
+      "FeedArticleItem": {
+        "properties": {
+          "legacy_id": {
+            "type": "integer",
+            "title": "Legacy Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "source_name": {
+            "type": "string",
+            "title": "Source Name"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "views_count": {
+            "type": "integer",
+            "title": "Views Count"
+          },
+          "published_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "legacy_id",
+          "title",
+          "source_name",
+          "status",
+          "views_count"
+        ],
+        "title": "FeedArticleItem"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "postgres": {
+            "type": "string",
+            "title": "Postgres"
+          },
+          "mongodb": {
+            "type": "string",
+            "title": "Mongodb"
+          },
+          "redis": {
+            "type": "string",
+            "title": "Redis"
+          },
+          "redis_role": {
+            "type": "string",
+            "title": "Redis Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "postgres",
+          "mongodb",
+          "redis",
+          "redis_role"
+        ],
+        "title": "HealthResponse"
+      },
+      "MetricsResponse": {
+        "properties": {
+          "cache_hits": {
+            "type": "integer",
+            "title": "Cache Hits"
+          },
+          "cache_misses": {
+            "type": "integer",
+            "title": "Cache Misses"
+          },
+          "cache_fallbacks": {
+            "type": "integer",
+            "title": "Cache Fallbacks"
+          },
+          "stampede_waits": {
+            "type": "integer",
+            "title": "Stampede Waits"
+          },
+          "hit_rate_percent": {
+            "type": "number",
+            "title": "Hit Rate Percent"
+          },
+          "miss_rate_percent": {
+            "type": "number",
+            "title": "Miss Rate Percent"
+          },
+          "avg_hit_ms": {
+            "type": "number",
+            "title": "Avg Hit Ms"
+          },
+          "avg_miss_ms": {
+            "type": "number",
+            "title": "Avg Miss Ms"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cache_hits",
+          "cache_misses",
+          "cache_fallbacks",
+          "stampede_waits",
+          "hit_rate_percent",
+          "miss_rate_percent",
+          "avg_hit_ms",
+          "avg_miss_ms"
+        ],
+        "title": "MetricsResponse"
+      },
+      "OutboxDispatchResponse": {
+        "properties": {
+          "dispatched_count": {
+            "type": "integer",
+            "title": "Dispatched Count"
+          },
+          "event_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Event Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "dispatched_count",
+          "event_ids"
+        ],
+        "title": "OutboxDispatchResponse"
+      },
+      "PublishArticleRequest": {
+        "properties": {
+          "source_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Source Id"
+          },
+          "category_id": {
+            "type": "integer",
+            "maximum": 20.0,
+            "minimum": 1.0,
+            "title": "Category Id"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 300,
+            "minLength": 5,
+            "title": "Title"
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Summary"
+          },
+          "external_url": {
+            "type": "string",
+            "pattern": "^https?://.+",
+            "title": "External Url"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Tags"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_id",
+          "category_id",
+          "title",
+          "external_url"
+        ],
+        "title": "PublishArticleRequest"
+      },
+      "PublishArticleResponse": {
+        "properties": {
+          "legacy_id": {
+            "type": "integer",
+            "title": "Legacy Id"
+          },
+          "outbox_event_id": {
+            "type": "integer",
+            "title": "Outbox Event Id"
+          },
+          "duplicate_url_detected": {
+            "type": "boolean",
+            "title": "Duplicate Url Detected"
+          },
+          "mongodb_synced": {
+            "type": "boolean",
+            "title": "Mongodb Synced"
+          },
+          "cache_invalidated": {
+            "type": "boolean",
+            "title": "Cache Invalidated"
+          },
+          "correlation_id": {
+            "type": "string",
+            "title": "Correlation Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "legacy_id",
+          "outbox_event_id",
+          "duplicate_url_detected",
+          "mongodb_synced",
+          "cache_invalidated",
+          "correlation_id"
+        ],
+        "title": "PublishArticleResponse"
+      },
+      "SourceAnalyticsResponse": {
+        "properties": {
+          "source_id": {
+            "type": "integer",
+            "title": "Source Id"
+          },
+          "cache_status": {
+            "type": "string",
+            "title": "Cache Status"
+          },
+          "latency_ms": {
+            "type": "number",
+            "title": "Latency Ms"
+          },
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/SourceCategoryMetric"
+            },
+            "type": "array",
+            "title": "Categories"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source_id",
+          "cache_status",
+          "latency_ms",
+          "categories"
+        ],
+        "title": "SourceAnalyticsResponse"
+      },
+      "SourceCategoryMetric": {
+        "properties": {
+          "category_id": {
+            "type": "integer",
+            "title": "Category Id"
+          },
+          "category_name": {
+            "type": "string",
+            "title": "Category Name"
+          },
+          "articles_count": {
+            "type": "integer",
+            "title": "Articles Count"
+          },
+          "active_count": {
+            "type": "integer",
+            "title": "Active Count"
+          },
+          "total_views": {
+            "type": "integer",
+            "title": "Total Views"
+          },
+          "avg_views": {
+            "type": "number",
+            "title": "Avg Views"
+          }
+        },
+        "type": "object",
+        "required": [
+          "category_id",
+          "category_name",
+          "articles_count",
+          "active_count",
+          "total_views",
+          "avg_views"
+        ],
+        "title": "SourceCategoryMetric"
+      },
+      "TrendingItem": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "legacy_id": {
+            "type": "integer",
+            "title": "Legacy Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "source_name": {
+            "type": "string",
+            "title": "Source Name"
+          },
+          "score": {
+            "type": "number",
+            "title": "Score"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rank",
+          "legacy_id",
+          "title",
+          "source_name",
+          "score"
+        ],
+        "title": "TrendingItem"
+      },
+      "TrendingResponse": {
+        "properties": {
+          "date_bucket": {
+            "type": "string",
+            "title": "Date Bucket"
+          },
+          "storage_mode": {
+            "type": "string",
+            "title": "Storage Mode"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/TrendingItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "date_bucket",
+          "storage_mode",
+          "items"
+        ],
+        "title": "TrendingResponse"
+      },
+      "UpdateStatusRequest": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "pattern": "^(active|hidden|duplicate|archived)$",
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "UpdateStatusRequest"
+      },
+      "UpdateStatusResponse": {
+        "properties": {
+          "legacy_id": {
+            "type": "integer",
+            "title": "Legacy Id"
+          },
+          "new_status": {
+            "type": "string",
+            "title": "New Status"
+          },
+          "outbox_event_id": {
+            "type": "integer",
+            "title": "Outbox Event Id"
+          },
+          "mongodb_synced": {
+            "type": "boolean",
+            "title": "Mongodb Synced"
+          },
+          "cache_invalidated": {
+            "type": "boolean",
+            "title": "Cache Invalidated"
+          }
+        },
+        "type": "object",
+        "required": [
+          "legacy_id",
+          "new_status",
+          "outbox_event_id",
+          "mongodb_synced",
+          "cache_invalidated"
+        ],
+        "title": "UpdateStatusResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "ViewArticleRequest": {
+        "properties": {
+          "user_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "User Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id"
+        ],
+        "title": "ViewArticleRequest"
+      },
+      "ViewArticleResponse": {
+        "properties": {
+          "legacy_id": {
+            "type": "integer",
+            "title": "Legacy Id"
+          },
+          "unique_view_recorded": {
+            "type": "boolean",
+            "title": "Unique View Recorded"
+          },
+          "views_count": {
+            "type": "integer",
+            "title": "Views Count"
+          },
+          "daily_trending_score": {
+            "type": "number",
+            "title": "Daily Trending Score"
+          },
+          "storage_mode": {
+            "type": "string",
+            "title": "Storage Mode"
+          }
+        },
+        "type": "object",
+        "required": [
+          "legacy_id",
+          "unique_view_recorded",
+          "views_count",
+          "daily_trending_score",
+          "storage_mode"
+        ],
+        "title": "ViewArticleResponse"
+      }
+    }
+  }
+}

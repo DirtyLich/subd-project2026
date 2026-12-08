@@ -1,0 +1,3 @@
+user default off
+user redis_admin on >AdminSecretPass2026! ~* &* +@all
+user news_app on >RedisAppPass2026! ~cache:* ~trending:* ~dedup:* ~ratelimit:* ~lock:* ~metrics:* ~article:* +@read +@write +@sortedset +@set +@scripting +@connection -@dangerous +role -flushall -flushdb -keys -config

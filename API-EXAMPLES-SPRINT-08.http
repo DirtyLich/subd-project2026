@@ -1,0 +1,70 @@
+### Коллекция примеров HTTP-запросов (Спринт 8)
+
+### 0. Health Check (PostgreSQL + MongoDB Sharded + Redis Sentinel)
+GET http://127.0.0.1:8000/health
+
+### 1. [Mutation, Multi-Storage] Публикация новости (PostgreSQL SSOT + Outbox + MongoDB Sync + Redis URL Dedup & Cache Invalidation)
+POST http://127.0.0.1:8000/api/v1/articles/publish
+Content-Type: application/json
+X-Correlation-ID: demo-req-publish-001
+
+{
+  "source_id": 1,
+  "category_id": 5,
+  "title": "Запуск единой полиглотной архитектуры на Redis Sentinel",
+  "summary": "Демонстрация согласованной работы PostgreSQL, MongoDB и Redis.",
+  "external_url": "https://news.example.com/demo/sprint8-launch",
+  "tags": ["redis", "mongodb", "postgresql"]
+}
+
+### 2. [Mutation, Redis Lua Atomic] Регистрация уникального просмотра (SET dedup + STRING counter + ZSET trending)
+POST http://127.0.0.1:8000/api/v1/articles/1/view
+Content-Type: application/json
+
+{
+  "user_id": 1001
+}
+
+### 3. [Mutation, Redis Lua Rate Limit + MongoDB] Добавление комментария (макс 5/мин -> 429)
+POST http://127.0.0.1:8000/api/v1/articles/1/comments
+Content-Type: application/json
+
+{
+  "user_id": 1001,
+  "author_name": "Алексей Инженер",
+  "content": "Отличный разбор кэширования и отказа Redis!"
+}
+
+### 4. [Mutation, PG+Outbox+Mongo+Cache Inv] Модерация статуса статьи
+PATCH http://127.0.0.1:8000/api/v1/articles/1/status
+Content-Type: application/json
+
+{
+  "status": "active"
+}
+
+### 5. [Analytics, Cache-Aside + Stampede Lock + MongoDB Fallback] Топ-20 новостей категории
+GET http://127.0.0.1:8000/api/v1/feeds/category/5/top
+
+### 6. [Analytics, MongoDB $merge + Cache-Aside] Аналитика источника по категориям
+GET http://127.0.0.1:8000/api/v1/analytics/sources/1
+
+### 7. [Analytics, Redis Replica ZSET + MongoDB Enrichment] Тренды дня
+GET http://127.0.0.1:8000/api/v1/analytics/trending?limit=10
+
+### 8. [Analytics, All 3 Databases] Единый дашборд статьи (PG + Mongo + Redis)
+GET http://127.0.0.1:8000/api/v1/analytics/dashboard/1
+
+### 9. [Observability] Метрики hit rate / miss rate / latency
+GET http://127.0.0.1:8000/api/v1/observability/metrics
+
+### 10. [Validation Error Check] Пример контролируемой ошибки 422
+POST http://127.0.0.1:8000/api/v1/articles/publish
+Content-Type: application/json
+
+{
+  "source_id": 1,
+  "category_id": 5,
+  "title": "Ab",
+  "external_url": "bad-url"
+}

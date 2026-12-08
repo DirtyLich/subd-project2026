@@ -1,0 +1,209 @@
+name: sprint-08-polyglot-system
+
+services:
+  redis-master:
+    image: redis:7.4-alpine
+    container_name: redis_master
+    restart: unless-stopped
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis_master_data:/data
+      - ./redis/redis-master.conf:/usr/local/etc/redis/redis.conf:ro
+      - ./redis/users.acl:/usr/local/etc/redis/users.acl:ro
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --user redis_admin --pass AdminSecretPass2026! ping | grep -q PONG"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    networks:
+      sprint08_network:
+        ipv4_address: 172.28.8.10
+
+  redis-replica:
+    image: redis:7.4-alpine
+    container_name: redis_replica
+    restart: unless-stopped
+    command: ["redis-server", "/usr/local/etc/redis/redis.conf"]
+    ports:
+      - "127.0.0.1:6380:6379"
+    volumes:
+      - redis_replica_data:/data
+      - ./redis/redis-replica.conf:/usr/local/etc/redis/redis.conf:ro
+      - ./redis/users.acl:/usr/local/etc/redis/users.acl:ro
+    depends_on:
+      redis-master:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli --user redis_admin --pass AdminSecretPass2026! ping | grep -q PONG"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    networks:
+      sprint08_network:
+        ipv4_address: 172.28.8.11
+
+  redis-sentinel-1:
+    image: redis:7.4-alpine
+    container_name: redis_sentinel_1
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/usr/local/bin/sentinel-entrypoint.sh"]
+    ports:
+      - "127.0.0.1:26379:26379"
+    volumes:
+      - ./redis/sentinel-entrypoint.sh:/usr/local/bin/sentinel-entrypoint.sh:ro
+    depends_on:
+      redis-master:
+        condition: service_healthy
+      redis-replica:
+        condition: service_healthy
+    networks:
+      sprint08_network:
+        ipv4_address: 172.28.8.21
+
+  redis-sentinel-2:
+    image: redis:7.4-alpine
+    container_name: redis_sentinel_2
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/usr/local/bin/sentinel-entrypoint.sh"]
+    ports:
+      - "127.0.0.1:26380:26379"
+    volumes:
+      - ./redis/sentinel-entrypoint.sh:/usr/local/bin/sentinel-entrypoint.sh:ro
+    depends_on:
+      redis-master:
+        condition: service_healthy
+      redis-replica:
+        condition: service_healthy
+    networks:
+      sprint08_network:
+        ipv4_address: 172.28.8.22
+
+  redis-sentinel-3:
+    image: redis:7.4-alpine
+    container_name: redis_sentinel_3
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/usr/local/bin/sentinel-entrypoint.sh"]
+    ports:
+      - "127.0.0.1:26381:26379"
+    volumes:
+      - ./redis/sentinel-entrypoint.sh:/usr/local/bin/sentinel-entrypoint.sh:ro
+    depends_on:
+      redis-master:
+        condition: service_healthy
+      redis-replica:
+        condition: service_healthy
+    networks:
+      sprint08_network:
+        ipv4_address: 172.28.8.23
+
+  flyway-s08:
+    image: flyway/flyway:12-alpine
+    container_name: flyway_sprint08
+    command:
+      - -url=jdbc:postgresql://postgres_db:5432/mydb
+      - -user=flyway_user
+      - -password=flyway_password
+      - -locations=filesystem:/flyway/migrations
+      - migrate
+    volumes:
+      - ./migrations:/flyway/migrations:ro
+    networks:
+      - sql_default
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: app/Dockerfile
+    container_name: sprint08_api
+    restart: unless-stopped
+    environment:
+      PG_HOST: postgres_db
+      PG_PORT: 5432
+      PG_DB: mydb
+      PG_USER: flyway_user
+      PG_PASS: flyway_password
+      MONGO_HOST: mongos
+      MONGO_PORT: 27017
+      MONGO_DB: news_aggregator
+      MONGO_USER: news_app_user
+      MONGO_PASS: AppSuperPass2026!
+      REDIS_MODE: sentinel
+      REDIS_SENTINEL_HOSTS: 172.28.8.21:26379,172.28.8.22:26379,172.28.8.23:26379
+      REDIS_SENTINEL_MASTER: mymaster
+      REDIS_USER: news_app
+      REDIS_PASSWORD: RedisAppPass2026!
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      redis-master:
+        condition: service_healthy
+      redis-replica:
+        condition: service_healthy
+      flyway-s08:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')\""]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    networks:
+      sprint08_network:
+        ipv4_address: 172.28.8.30
+      sql_default:
+      sprint07_mongodb_network:
+
+  generator-runner:
+    image: python:3.11-slim
+    profiles:
+      - generator
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+    command:
+      - /bin/sh
+      - -c
+      - "pip install --quiet psycopg2-binary faker && python3 generator/main.py --mode dev"
+    networks:
+      - sql_default
+
+  loadtest-runner:
+    image: python:3.11-slim
+    profiles:
+      - loadtest
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /usr/bin/docker:/usr/bin/docker:ro
+    environment:
+      API_BASE_URL: http://172.28.8.30:8000
+    command:
+      - /bin/sh
+      - -c
+      - "pip install --quiet httpx pytest redis psycopg2-binary pymongo && python3 scripts/sprint8_load_and_resilience.py"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - sprint08_network
+
+volumes:
+  redis_master_data:
+    name: sprint08_redis_master_data
+  redis_replica_data:
+    name: sprint08_redis_replica_data
+
+networks:
+  sprint08_network:
+    name: sprint08_redis_network
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.8.0/24
+  sql_default:
+    external: true
+  sprint07_mongodb_network:
+    external: true
